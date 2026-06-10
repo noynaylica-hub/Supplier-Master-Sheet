@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Supplier Master List</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Poppins',sans-serif;
+  background:#5F8575;
+  color:#000;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:70px 20px 40px;
+}
+
+h1{
+  font-size:22px;
+  font-weight:600;
+  color:#000;
+  margin-bottom:32px;
+  letter-spacing:0.01em;
+}
+
+/* Search */
+.search-wrap{
+  width:100%;
+  max-width:660px;
+  position:relative;
+  margin-bottom:40px;
+}
+.search-wrap input{
+  width:100%;
+  padding:18px 72px 18px 28px;
+  border:none;
+  border-radius:999px;
+  background:#fff;
+  box-shadow:
+    6px 6px 16px rgba(0,0,0,0.18),
+    -4px -4px 12px rgba(255,255,255,0.25);
+  font-family:'Poppins',sans-serif;
+  font-size:15px;
+  color:#000;
+  outline:none;
+  transition:box-shadow 0.2s;
+}
+.search-wrap input::placeholder{color:#aaa;font-family:'Poppins',sans-serif}
+.search-wrap input:focus{
+  box-shadow:6px 6px 18px rgba(0,0,0,0.22),-4px -4px 12px rgba(255,255,255,0.3);
+}
+.search-btn{
+  position:absolute;
+  right:8px;top:50%;transform:translateY(-50%);
+  width:48px;height:48px;
+  border-radius:50%;
+  background:#000;
+  border:none;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:2px 2px 8px rgba(0,0,0,0.3);
+  transition:opacity 0.15s,transform 0.1s;
+}
+.search-btn:hover{opacity:.85}
+.search-btn:active{transform:translateY(-50%) scale(0.95)}
+.search-btn svg{width:20px;height:20px}
+
+/* Sync */
+.sync{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:rgba(0,0,0,0.5);margin-bottom:20px;font-family:'Poppins',sans-serif}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:rgba(0,0,0,0.25);transition:background .3s}
+.sync-dot.live{background:#1a1a1a;box-shadow:0 0 0 3px rgba(0,0,0,0.12)}
+.sync-dot.error{background:#c0392b}
+
+/* Stats */
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;justify-content:center}
+.stat-pill{
+  background:rgba(255,255,255,0.22);
+  border-radius:999px;
+  padding:5px 16px;
+  font-size:11px;
+  font-family:'Poppins',sans-serif;
+  color:#000;
+  backdrop-filter:blur(4px);
+}
+.stat-pill strong{font-weight:600}
+
+/* Filters */
+.filters{display:none;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center;justify-content:flex-end}
+.filters.visible{display:flex}
+select{
+  padding:7px 28px 7px 12px;
+  border:none;border-radius:999px;
+  background:rgba(255,255,255,0.85);
+  color:#000;
+  font-family:'Poppins',sans-serif;
+  font-size:11px;font-weight:500;
+  outline:none;cursor:pointer;appearance:none;
+  box-shadow:2px 2px 6px rgba(0,0,0,0.12);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23333'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;
+}
+.filter-btn{
+  padding:7px 14px;border:none;border-radius:999px;
+  background:rgba(255,255,255,0.85);
+  color:#000;font-family:'Poppins',sans-serif;font-size:11px;font-weight:500;
+  cursor:pointer;display:flex;align-items:center;gap:5px;
+  box-shadow:2px 2px 6px rgba(0,0,0,0.12);
+  transition:background 0.15s;
+}
+.filter-btn:hover{background:rgba(255,255,255,0.95)}
+
+/* Results */
+.results-wrap{width:100%;max-width:960px}
+
+/* Table card */
+.table-card{
+  background:rgba(255,255,255,0.92);
+  border-radius:20px;
+  box-shadow:6px 6px 20px rgba(0,0,0,0.18),-2px -2px 10px rgba(255,255,255,0.2);
+  overflow:hidden;
+}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;font-family:'Poppins',sans-serif}
+thead tr{background:rgba(95,133,117,0.12)}
+th{
+  padding:10px 14px;text-align:left;
+  font-weight:600;font-size:10px;color:#3a5a4a;
+  border-bottom:1px solid rgba(0,0,0,0.08);
+  white-space:nowrap;text-transform:uppercase;letter-spacing:.06em;
+}
+td{padding:9px 14px;border-bottom:1px solid rgba(0,0,0,0.06);color:#000;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(95,133,117,0.07)}
+.cell-customer{font-weight:600;white-space:nowrap;max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.cell-equip{max-width:180px}
+.cell-loc{white-space:nowrap;color:#4a6a5a;font-size:11px}
+.cell-rate{white-space:nowrap;font-weight:700}
+.cell-sup{max-width:140px;color:#7a9a8a;font-size:11px}
+.cell-suprate{white-space:nowrap}
+
+.margin-pill{display:inline-block;font-size:9px;font-weight:600;padding:1px 6px;border-radius:6px;margin-left:5px;vertical-align:middle}
+.margin-good{background:#dcf5e8;color:#1a6a38}
+.margin-warn{background:#fef3d0;color:#7a4f00}
+.margin-loss{background:#fdecea;color:#8b2a1a}
+
+.badge{display:inline-block;font-size:9px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.badge-daily{background:#dde8ff;color:#2a50b0}
+.badge-weekly{background:#dcf5e8;color:#1a6a38}
+.badge-monthly{background:#fef3d0;color:#7a4f00}
+.badge-other{background:#eee;color:#888}
+
+.table-footer{padding:10px 16px;font-size:11px;color:#6a8a7a;text-align:right;font-family:'Poppins',sans-serif;background:rgba(95,133,117,0.08)}
+.empty{text-align:center;padding:40px 20px;color:#5a7a6a;font-size:13px;font-family:'Poppins',sans-serif}
+
+@media(max-width:600px){
+  body{padding:40px 14px 32px}
+  h1{font-size:18px}
+  .search-wrap input{font-size:14px;padding:15px 64px 15px 20px}
+}
+</style>
+</head>
+<body>
+
+<h1>Supplier Master List</h1>
+
+<div class="search-wrap">
+  <input type="text" id="search" placeholder="Enter Item or Location Here" oninput="render()"/>
+  <button class="search-btn" onclick="render()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round">
+      <circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/>
+    </svg>
+  </button>
+</div>
+
+<div class="sync"><div class="sync-dot" id="syncDot"></div><span id="syncText">Loading…</span></div>
+
+<div class="results-wrap">
+  <div class="stats" id="stats"></div>
+  <div class="filters" id="filters">
+    <select id="fLoc" onchange="render()"><option value="">All locations</option></select>
+    <select id="fTag" onchange="render()"><option value="">All types</option></select>
+    <select id="fSort" onchange="render()">
+      <option value="">Default order</option>
+      <option value="presco-asc">Presco rate ↑</option>
+      <option value="presco-desc">Presco rate ↓</option>
+      <option value="sup-asc">Supplier rate ↑</option>
+      <option value="sup-desc">Supplier rate ↓</option>
+      <option value="margin-desc">Margin % ↓</option>
+      <option value="customer">Customer A–Z</option>
+      <option value="equipment">Equipment A–Z</option>
+    </select>
+    <button class="filter-btn" onclick="loadData(true)">
+      <svg width="11" height="11" viewBox="0 0 20 20" fill="currentColor"><path d="M10 3a7 7 0 0 1 6.93 6H19l-3 3-3-3h2.07A5 5 0 1 0 15 14.9l1.42 1.42A7 7 0 1 1 10 3z"/></svg>Refresh
+    </button>
+    <button class="filter-btn" onclick="exportCSV()">
+      <svg width="11" height="11" viewBox="0 0 20 20" fill="currentColor"><path d="M13 8V2H7v6H3l7 7 7-7h-4zM0 18h20v2H0v-2z"/></svg>Export
+    </button>
+  </div>
+  <div id="tableArea"></div>
+</div>
+
+<script>
+const SHEET_ID='1GqaGr03WDTpiLf8-0z8eo0JnYkCX-mOVsqCk33WqJQY';
+const CSV_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`;
+let ALL=[],lastLoaded=null;
+
+function parseCSV(text){
+  const lines=text.split(/\r?\n/),headers=splitCSVLine(lines[0]),rows=[];
+  for(let i=1;i<lines.length;i++){
+    if(!lines[i].trim())continue;
+    const cols=splitCSVLine(lines[i]),obj={};
+    headers.forEach((h,idx)=>obj[h.trim()]=(cols[idx]||'').trim());
+    if(obj['Equipment']&&obj['Equipment']!=='Equipment'&&obj['Equipment']!=='Item')rows.push(obj);
+  }
+  return rows;
+}
+function splitCSVLine(line){
+  const cols=[];let cur='',inQ=false;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i];
+    if(ch==='"'){inQ=!inQ;}else if(ch===','&&!inQ){cols.push(cur);cur='';}else cur+=ch;
+  }
+  cols.push(cur);return cols.map(c=>c.replace(/^"|"$/g,'').trim());
+}
+function parseRate(s){if(!s)return null;const m=s.replace(/,/g,'').match(/[\d.]+/);return m?parseFloat(m[0]):null;}
+
+async function loadData(force=false){
+  setSyncState('loading');
+  try{
+    const resp=await fetch(CSV_URL+(force?'&t='+Date.now():''));
+    if(!resp.ok)throw new Error();
+    ALL=parseCSV(await resp.text());
+    lastLoaded=new Date();setSyncState('live');
+    populateFilters();
+    document.getElementById('filters').classList.add('visible');
+    render();
+  }catch(e){
+    setSyncState('error');
+    document.getElementById('tableArea').innerHTML=`<div class="empty">Could not load data. Make sure the sheet is publicly shared.<br><br><button onclick="loadData(true)" style="margin-top:10px;padding:8px 20px;border:none;border-radius:999px;background:#000;color:#fff;cursor:pointer;font-family:'Poppins',sans-serif;font-size:12px">Try again</button></div>`;
+  }
+}
+function setSyncState(s){
+  const dot=document.getElementById('syncDot'),txt=document.getElementById('syncText');
+  dot.className='sync-dot '+(s==='live'?'live':s==='error'?'error':'');
+  txt.textContent=s==='loading'?'Loading data…':s==='live'?'Live · '+(lastLoaded?lastLoaded.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''):'Failed to load';
+}
+function populateFilters(){
+  const locs=[...new Set(ALL.map(r=>r['Location']).filter(Boolean))].sort();
+  const tags=[...new Set(ALL.map(r=>r['Equipment tag']).filter(Boolean))].sort();
+  const fLoc=document.getElementById('fLoc'),fTag=document.getElementById('fTag');
+  const cL=fLoc.value,cT=fTag.value;
+  fLoc.innerHTML='<option value="">All locations</option>'+locs.map(l=>`<option${l===cL?' selected':''}>${esc(l)}</option>`).join('');
+  fTag.innerHTML='<option value="">All types</option>'+tags.map(t=>`<option${t===cT?' selected':''}>${esc(t)}</option>`).join('');
+}
+function getFiltered(){
+  const q=document.getElementById('search').value.toLowerCase().trim();
+  const loc=document.getElementById('fLoc').value,tag=document.getElementById('fTag').value;
+  return ALL.filter(r=>{
+    if(loc&&r['Location']!==loc)return false;
+    if(tag&&r['Equipment tag']!==tag)return false;
+    if(!q)return true;
+    return['Customer','Equipment','Location','Supplier Name','Equipment tag'].some(k=>(r[k]||'').toLowerCase().includes(q));
+  });
+}
+function getSorted(arr){
+  const s=document.getElementById('fSort').value;if(!s)return arr;
+  return[...arr].sort((a,b)=>{
+    if(s==='presco-asc'||s==='presco-desc'){const av=parseRate(a['Presco Rate']),bv=parseRate(b['Presco Rate']);if(av===null)return 1;if(bv===null)return-1;return s==='presco-asc'?av-bv:bv-av;}
+    if(s==='sup-asc'||s==='sup-desc'){const av=parseRate(a['Supplier Rate']),bv=parseRate(b['Supplier Rate']);if(av===null)return 1;if(bv===null)return-1;return s==='sup-asc'?av-bv:bv-av;}
+    if(s==='margin-desc'){const am=margin(a),bm=margin(b);if(am===null)return 1;if(bm===null)return-1;return bm-am;}
+    if(s==='customer')return(a['Customer']||'').localeCompare(b['Customer']||'');
+    if(s==='equipment')return(a['Equipment']||'').localeCompare(b['Equipment']||'');
+    return 0;
+  });
+}
+function margin(r){const p=parseRate(r['Presco Rate']),s=parseRate(r['Supplier Rate']);if(!p||!s||s===0)return null;return((p-s)/s)*100;}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function badgeClass(p){p=(p||'').toLowerCase();if(p.includes('daily'))return'badge-daily';if(p.includes('weekly'))return'badge-weekly';if(p.includes('monthly'))return'badge-monthly';return'badge-other';}
+
+function render(){
+  if(!ALL.length)return;
+  const filtered=getFiltered(),sorted=getSorted(filtered);
+  document.getElementById('stats').innerHTML=`
+    <div class="stat-pill"><strong>${ALL.length.toLocaleString()}</strong> records</div>
+    <div class="stat-pill"><strong>${new Set(ALL.map(r=>r['Supplier Name']).filter(Boolean)).size}</strong> suppliers</div>
+    <div class="stat-pill"><strong>${new Set(ALL.map(r=>r['Location']).filter(Boolean)).size}</strong> locations</div>
+    <div class="stat-pill"><strong>${filtered.length.toLocaleString()}</strong> shown</div>`;
+  const area=document.getElementById('tableArea');
+  if(!sorted.length){area.innerHTML=`<div class="empty">No records match your search.</div>`;return;}
+  const rows=sorted.slice(0,250).map(r=>{
+    const mg=margin(r);
+    let mHTML='';
+    if(mg!==null){const cls=mg>=30?'margin-good':mg>=0?'margin-warn':'margin-loss';mHTML=`<span class="margin-pill ${cls}">${mg>=0?'+':''}${Math.round(mg)}%</span>`;}
+    const period=r['Rental Price Level']||'',supPeriod=r['Supplier Rental Price Level']||'',transport=r['Presco Transport Rate'];
+    return`<tr>
+      <td class="cell-customer" title="${esc(r['Customer'])}">${esc(r['Customer'])}</td>
+      <td class="cell-equip">${esc(r['Equipment'])}</td>
+      <td class="cell-loc">${esc(r['Location'])}</td>
+      <td class="cell-rate">${esc(r['Presco Rate'])||'—'}${mHTML}</td>
+      <td>${period?`<span class="badge ${badgeClass(period)}">${esc(period)}</span>`:'—'}</td>
+      <td>${transport?esc(transport):'<span style="color:#aaa">—</span>'}</td>
+      <td class="cell-sup" title="${esc(r['Supplier Name'])}">${esc(r['Supplier Name'])||'—'}</td>
+      <td class="cell-suprate">${esc(r['Supplier Rate'])||'—'}</td>
+      <td>${supPeriod?`<span class="badge ${badgeClass(supPeriod)}">${esc(supPeriod)}</span>`:'—'}</td>
+    </tr>`;
+  }).join('');
+  area.innerHTML=`<div class="table-card"><div class="table-scroll"><table>
+    <thead><tr><th>Customer</th><th>Equipment</th><th>Location</th><th>Presco Rate</th><th>Period</th><th>Transport</th><th>Supplier</th><th>Supplier Rate</th><th>Sup. Period</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>
+  <div class="table-footer">${sorted.length>250?`Showing 250 of ${sorted.length.toLocaleString()} — refine your search to see more`:`${sorted.length.toLocaleString()} record${sorted.length!==1?'s':''}`}</div>
+  </div>`;
+}
+
+function exportCSV(){
+  const headers=['Customer','Equipment','Location','Presco Rate','Rental Price Level','Presco Transport Rate','Supplier Name','Supplier Rate','Supplier Rental Price Level','Equipment tag'];
+  const rows=getSorted(getFiltered()).map(r=>headers.map(h=>`"${(r[h]||'').replace(/"/g,'""')}"`).join(','));
+  const blob=new Blob([[headers.join(','),...rows].join('\n')],{type:'text/csv'});
+  const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(blob),download:'supplier-master-list.csv'});
+  a.click();
+}
+
+loadData();
+</script>
+</body>
+</html>
